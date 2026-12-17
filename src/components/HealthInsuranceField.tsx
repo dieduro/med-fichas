@@ -216,6 +216,7 @@ export default function HealthInsuranceField({
                   tabIndex={-1}
                   type="button"
                   onClick={() => {
+                    onEdit();
                     setText("");
                     setSelectedId(null);
                     setPopup(closed);
