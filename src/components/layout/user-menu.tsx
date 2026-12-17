@@ -3,7 +3,7 @@
 import type {User} from "@supabase/supabase-js";
 
 import {useState} from "react";
-import {LogOut, Settings} from "lucide-react";
+import {LogOut, Settings, UserRound} from "lucide-react";
 import {toast} from "sonner";
 
 import {createClient} from "@/lib/supabase/client";
@@ -17,18 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-function initials(email: string) {
-  return (
-    email
-      .split("@")[0]
-      .split(/[.\-_]/)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "?"
-  );
-}
 
 export function UserMenu({user}: {user: User}) {
   const [leaving, setLeaving] = useState(false);
@@ -52,9 +40,11 @@ export function UserMenu({user}: {user: User}) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button aria-label="Menú de la cuenta" className="rounded-full" size="icon" variant="ghost">
-          <Avatar className="h-8 w-8">
+          <Avatar aria-hidden="true" className="h-8 w-8">
             <AvatarImage alt="" src={avatarUrl} />
-            <AvatarFallback className="text-xs">{initials(email)}</AvatarFallback>
+            <AvatarFallback>
+              <UserRound className="h-5 w-5" />
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

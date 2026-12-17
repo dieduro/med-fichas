@@ -29,15 +29,14 @@ export default function PatientRow({patient, query}: {patient: Patient; query: s
       <TableCell className="p-0 sm:px-4 sm:py-3">
         <a
           aria-describedby={coverageId}
-          aria-label={name}
-          className="flex min-h-16 w-full items-center justify-between gap-3 px-3 py-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:min-h-0 sm:p-0"
+          className="flex min-h-16 w-full items-center justify-between gap-3 px-3 py-3 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:min-h-0 sm:p-0"
           href={`/patient/${patient.id}`}
         >
           <span className="min-w-0 break-words">
             <span className="font-medium">
               <Highlight query={query} text={name} />
             </span>
-            <span className="mt-1 block text-sm sm:hidden" id={coverageId}>
+            <span aria-hidden="true" className="mt-1 block text-sm sm:hidden" id={coverageId}>
               {coverageText}
             </span>
           </span>
