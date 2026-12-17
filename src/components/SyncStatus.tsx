@@ -51,6 +51,7 @@ export function lastSyncText(time: Date | null) {
   return `Última sincronización: ${new Intl.DateTimeFormat("es-AR", {
     dateStyle: "short",
     timeStyle: "short",
+    hourCycle: "h23",
   }).format(time)}.`;
 }
 
