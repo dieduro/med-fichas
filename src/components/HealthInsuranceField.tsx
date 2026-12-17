@@ -69,12 +69,14 @@ export default function HealthInsuranceField({
   value,
   inputRef,
   action,
+  onEdit,
 }: {
   name: "health_insurance" | "secondary_health_insurance";
   legend: string;
   value: HealthInsuranceValue;
   inputRef?: (node: HTMLInputElement | null) => void;
   action?: React.ReactNode;
+  onEdit: () => void;
 }) {
   const listId = useId();
   const hintId = useId();
@@ -114,6 +116,7 @@ export default function HealthInsuranceField({
   }, [active, listId]);
 
   const choose = (insurance: HealthInsurance) => {
+    onEdit();
     setText(insurance.name);
     setSelectedId(insurance.id);
     setPopup(closed);
@@ -152,6 +155,7 @@ export default function HealthInsuranceField({
           setPopup(closed);
         } else if (text) {
           event.preventDefault();
+          onEdit();
           setText("");
           setSelectedId(null);
         }
