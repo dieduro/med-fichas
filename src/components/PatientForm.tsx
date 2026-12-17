@@ -4,6 +4,7 @@ import React, {useState} from "react";
 import {toast} from "sonner";
 import {ZodError} from "zod";
 
+import HealthInsuranceField from "./HealthInsuranceField";
 import {usePatients} from "./providers/PatientsProvider";
 
 import {Card, CardHeader, CardDescription, CardContent, CardFooter} from "@/components/ui/card";
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import {Textarea} from "@/components/ui/textarea";
 import {Button, buttonVariants} from "@/components/ui/button";
+import {secondaryInsurance} from "@/lib/health-insurances/catalog";
 import {patientDraftSchema, type Patient} from "@/types/Patient";
 
 const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) => {
@@ -32,7 +34,29 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
     const toastId = toast.loading("Guardando paciente...");
 
     try {
-      const draft = patientDraftSchema.parse(Object.fromEntries(formData));
+      const fields = Object.fromEntries(formData);
+
+      for (const key of Object.keys(fields)) {
+        if (
+          key.startsWith("secondary_health_insurance") &&
+          patient?.secondary_health_insurance === undefined &&
+          !formData.get("secondary_health_insurance") &&
+          !formData.get("secondary_health_insurance_code")
+        ) {
+          delete fields[key];
+        }
+      }
+      const draft = patientDraftSchema.parse({
+        ...fields,
+        health_insurance_id: fields.health_insurance_id || null,
+        health_insurance_code: fields.health_insurance_code || null,
+        secondary_health_insurance_id:
+          fields.secondary_health_insurance_id === "" ? null : fields.secondary_health_insurance_id,
+        secondary_health_insurance_code:
+          fields.secondary_health_insurance_code === ""
+            ? null
+            : fields.secondary_health_insurance_code,
+      });
       const saved = await module.save(draft, patientId);
 
       setPatientId(saved.id);
@@ -143,13 +167,8 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
               />
             </div>
             <div className="min-w-0 space-y-2 sm:col-span-2">
-              <Label htmlFor="health_insurance">Obra Social</Label>
-              <Input
-                defaultValue={patient?.health_insurance || ""}
-                id="health_insurance"
-                name="health_insurance"
-                placeholder="Nombre de la obra social o prepaga"
-              />
+              <HealthInsuranceField value={patient ?? {}} />
+              <HealthInsuranceField secondary value={secondaryInsurance(patient ?? {})} />
             </div>
           </fieldset>
           <div className="min-w-0 space-y-2">

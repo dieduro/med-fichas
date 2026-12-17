@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "check-rls": "tsx src/scripts/check-rls.ts",
     "test-sync": "pnpm test",
-    "test": "tsx --test src/lib/patients/*.test.ts",
+    "test": "tsx --test src/lib/patients/*.test.ts src/lib/health-insurances/*.test.ts",
+    "catalog:import": "tsx src/scripts/import-health-insurances.ts",
+    "catalog:check": "tsx src/scripts/import-health-insurances.ts --check",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test"
   },

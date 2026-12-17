@@ -8,6 +8,13 @@ export const patientDraftSchema = z.object({
   dob: z.iso.date("Fecha de nacimiento inválida").or(z.literal("")),
   notes: z.string(),
   health_insurance: z.string(),
+  health_insurance_id: z.string().nullish(),
+  health_insurance_original: z.string().nullish(),
+  health_insurance_code: z.string().nullish(),
+  secondary_health_insurance: z.string().nullish(),
+  secondary_health_insurance_id: z.string().nullish(),
+  secondary_health_insurance_original: z.string().nullish(),
+  secondary_health_insurance_code: z.string().nullish(),
 });
 
 export const patientSchema = patientDraftSchema.extend({id: z.string().uuid()});

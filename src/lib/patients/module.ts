@@ -3,6 +3,7 @@ import {liveQuery} from "dexie";
 import {PatientDatabase} from "./local";
 import {PatientSyncError, syncErrorMessage} from "./errors";
 
+import {normalizePatientInsurances} from "@/lib/health-insurances/catalog";
 import {patientSchema, type Patient, type PatientDraft} from "@/types/Patient";
 
 export interface PatientRemote {
@@ -141,7 +142,12 @@ export function createPatients({local, remote, online, exclusive}: Options) {
     },
     async save(draft: PatientDraft, id?: string) {
       if (stopped) throw new Error("La sesión cambió. Volvé a abrir la ficha.");
-      const patient = patientSchema.parse({...draft, id: id ?? crypto.randomUUID()});
+      const previous = id ? await local.patients.get(id) : undefined;
+      const patient = patientSchema.parse({
+        ...draft,
+        ...normalizePatientInsurances(draft, previous),
+        id: id ?? crypto.randomUUID(),
+      });
 
       await local.save(patient);
       await refresh();

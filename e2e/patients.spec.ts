@@ -282,7 +282,8 @@ test("patient form fits phones and saves personal, contact and clinical details"
       "Género",
       "Teléfono",
       "Email",
-      "Obra Social",
+      "Obra social o prepaga",
+      "Segunda cobertura (opcional)",
       "Historia clínica",
     ]) {
       const control = page.getByLabel(label, {exact: true});
@@ -312,7 +313,9 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await page.getByRole("option", {name: "Femenino"}).click();
   await page.getByLabel("Teléfono").fill("11 5555 1234");
   await page.getByLabel("Email", {exact: true}).fill("maria@example.test");
-  await page.getByLabel("Obra Social").fill("OSDE");
+  await page.getByLabel("Obra social o prepaga").fill("OSDE");
+  await page.getByLabel("Segunda cobertura (opcional)").fill("IOMA");
+  await page.getByLabel("Código de segunda cobertura").selectOption("VF");
   await page.getByLabel("Historia clínica").fill("Consulta de seguimiento.\nEvolución favorable.");
   await expect(save).toBeInViewport();
   await save.click();
@@ -323,6 +326,9 @@ test("patient form fits phones and saves personal, contact and clinical details"
     phone_number: "11 5555 1234",
     email: "maria@example.test",
     health_insurance: "OSDE",
+    health_insurance_id: "osde",
+    secondary_health_insurance_id: "ioma",
+    secondary_health_insurance_code: "VF",
     notes: "Consulta de seguimiento.\nEvolución favorable.",
   });
   await page.reload();
