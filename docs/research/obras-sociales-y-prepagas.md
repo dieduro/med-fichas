@@ -50,7 +50,7 @@ La página de [datos abiertos de SSSalud](https://www.argentina.gob.ar/sssalud/t
 
 Tampoco se verificó fecha de actualización del conjunto completo, frecuencia operativa efectiva ni cantidad actual de registros. Fechas de actualización de páginas institucionales no equivalen a actualización del catálogo.
 
-## Propuesta para Med-Fichas
+## Propuesta para MediFichas
 
 Estas son recomendaciones de diseño, no capacidades comprobadas de los registros:
 

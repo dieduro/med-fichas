@@ -24,7 +24,7 @@ export default function PatientDetails({id}: {id: string}) {
   }
 
   return (
-    <div className="-mx-4 flex min-w-0 flex-col items-center sm:mx-0">
+    <div className="flex min-w-0 flex-col items-center">
       <PatientForm key={id} patient={patient} />
     </div>
   );

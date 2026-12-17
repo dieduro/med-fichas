@@ -26,7 +26,7 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="-mx-4 flex flex-col sm:mx-0">
+    <div className="flex flex-col">
       <header className="flex items-center gap-3 border-b py-4 sm:px-6">
         <div aria-label="Buscar pacientes" className="relative min-w-0 flex-1" role="search">
           <SearchIcon className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />

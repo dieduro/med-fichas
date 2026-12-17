@@ -1,11 +1,12 @@
 {
-  "name": "Med-Fichas",
-  "short_name": "Med-Fichas",
-  "description": "Medical Patient Management System",
+  "name": "MediFichas",
+  "short_name": "MediFichas",
+  "description": "Fichas de pacientes para tu consultorio, disponibles aun sin conexión.",
+  "lang": "es-AR",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -20,4 +21,4 @@
       "purpose": "any maskable"
     }
   ]
-} 
+}

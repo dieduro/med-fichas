@@ -9,7 +9,7 @@ La copia inicial contiene 404 entidades y una opción Particular. Se obtuvo el 3
 
 Es una recopilación comunitaria. Los endpoints oficiales devolvieron errores de acceso durante la investigación. No se cotejó cada registro con la fuente oficial ni se certifica completitud, vigencia operativa o cobertura territorial.
 
-Cada entrada de `src/lib/health-insurances/catalog.json` conserva su URL institucional, tipo de fuente y fecha de verificación declarada por el autor. Esa fecha no representa una verificación independiente de Med-Fichas. El importador conserva los IDs publicados y los códigos RNAS como texto. Convierte a texto los RNEMP numéricos de la copia, sin agregar ceros ni calcular dígitos.
+Cada entrada de `src/lib/health-insurances/catalog.json` conserva su URL institucional, tipo de fuente y fecha de verificación declarada por el autor. Esa fecha no representa una verificación independiente de MediFichas. El importador conserva los IDs publicados y los códigos RNAS como texto. Convierte a texto los RNEMP numéricos de la copia, sin agregar ceros ni calcular dígitos.
 
 Las marcas comerciales pueden compartir una razón social o código RNAS. Se conservan como opciones diferenciadas del directorio. No se fusionan por nombre parecido ni por compartir código. Los códigos RNAS y RNEMP no son la clave del catálogo.
 

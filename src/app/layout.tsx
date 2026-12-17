@@ -1,6 +1,7 @@
 import type {Metadata, Viewport} from "next";
 
 import {Inter} from "next/font/google";
+import {ThemeProvider} from "next-themes";
 
 import "./globals.css";
 import "./styles.css";
@@ -8,7 +9,6 @@ import PWAInitializer from "@/components/providers/PWAInitializer";
 import PatientsProvider from "@/components/providers/PatientsProvider";
 import {Toaster} from "@/components/ui/sonner";
 import {Header} from "@/components/layout/header";
-import {ThemeProvider} from "@/components/providers/ThemeProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -18,7 +18,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "MediFichas",
-  description: "Medical Patient Management System",
+  description: "Fichas de pacientes para tu consultorio, disponibles aun sin conexión.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -28,31 +28,49 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: [
+    {media: "(prefers-color-scheme: light)", color: "#ffffff"},
+    {media: "(prefers-color-scheme: dark)", color: "#09090b"},
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
-    <html suppressHydrationWarning lang="en">
+    <html suppressHydrationWarning lang="es-AR">
       <head>
         <link href="/icons/icon-192x192.png" rel="apple-touch-icon" />
-        <meta content="yes" name="apple-mobile-web-app-capable" />
-        <meta content="default" name="apple-mobile-web-app-status-bar-style" />
       </head>
-      <body className={`${inter.variable} min-h-screen bg-background font-sans antialiased`}>
-        <ThemeProvider>
+      <body className={`${inter.variable} min-h-dvh bg-background font-sans antialiased`}>
+        <ThemeProvider
+          disableTransitionOnChange
+          enableSystem
+          attribute="class"
+          defaultTheme="system"
+          storageKey="medifichas-theme"
+        >
           <PatientsProvider>
-            <div className="relative flex min-h-screen flex-col bg-background">
+            <a
+              className="sr-only rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[100]"
+              href="#contenido"
+            >
+              Saltar al contenido
+            </a>
+            <div className="flex min-h-dvh flex-col">
               <Header />
-              <main className="container flex-1 py-8">{children}</main>
-              <footer className="py-6 md:px-8 md:py-0">
-                <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
-                  <p className="text-balance text-center text-sm leading-loose text-muted-foreground md:text-left">
-                    © {new Date().getFullYear()} DiegoDuro
-                  </p>
-                </div>
+              <main
+                className="container flex-1 py-6 focus:outline-none"
+                id="contenido"
+                tabIndex={-1}
+              >
+                {children}
+              </main>
+              <footer className="border-t">
+                <p className="container py-3 text-sm text-muted-foreground">
+                  © {new Date().getFullYear()} DiegoDuro
+                </p>
               </footer>
             </div>
             <Toaster />

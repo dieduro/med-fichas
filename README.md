@@ -1,6 +1,6 @@
-# Med-Fichas - Medical Patient Management System
+# MediFichas - Medical Patient Management System
 
-Med-Fichas is a modern web application built with Next.js for managing medical patient records and appointments. The application provides healthcare professionals with an intuitive interface to track patient information, medical history, and upcoming appointments.
+MediFichas is a modern web application built with Next.js for managing medical patient records and appointments. The application provides healthcare professionals with an intuitive interface to track patient information, medical history, and upcoming appointments.
 
 ## Features
 
