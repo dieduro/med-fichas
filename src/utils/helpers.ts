@@ -1,13 +1,17 @@
-export const calculateAge = (dob: string): number => {
-  const birthDate = new Date(dob);
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
+export function localIsoDate(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, "0");
 
-  // Check if the birthday has occurred this year
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
-  return age;
-};
+// Compares calendar dates as text parts, so time zones cannot shift a birthday.
+export function ageOn(dob: string, today: string): number | null {
+  const [year, month, day] = dob.split("-").map(Number);
+  const [thisYear, thisMonth, thisDay] = today.split("-").map(Number);
+
+  if (!year || !month || !day) return null;
+  const age =
+    thisYear - year - (thisMonth < month || (thisMonth === month && thisDay < day) ? 1 : 0);
+
+  return age >= 0 ? age : null;
+}

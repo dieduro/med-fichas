@@ -29,6 +29,10 @@ export default [
       "no-console": "warn",
     },
   },
+  {
+    files: ["src/scripts/**"],
+    rules: {"no-console": "off"},
+  },
   // React configuration
   {
     plugins: {
@@ -73,8 +77,6 @@ export default [
         },
       ],
       "react-compiler/react-compiler": "error",
-      "jsx-a11y/no-static-element-interactions": "off",
-      "jsx-a11y/click-events-have-key-events": "off",
     },
   },
   // TypeScript configuration

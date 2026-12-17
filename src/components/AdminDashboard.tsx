@@ -1,18 +1,23 @@
 "use client";
 
-import React from "react";
+import {ArrowLeft, Download, LogIn, Trash2} from "lucide-react";
 import {toast} from "sonner";
 
 import SyncControls from "./ui/SyncControls";
-import {OfflineIndicator} from "./ui/OfflineIndicator";
 import {Button} from "./ui/button";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "./ui/card";
+import {EmptyState} from "./ui/empty-state";
+import {Skeleton} from "./ui/skeleton";
 import {usePatients} from "./providers/PatientsProvider";
+import {useDocumentTitle} from "./use-document-title";
 
 import {readLegacyPatients} from "@/lib/patients/legacy";
 
-const AdminDashboard: React.FC = () => {
+export default function AdminDashboard() {
   const {module, status, isSyncing} = usePatients();
+
+  useDocumentTitle("Configuración");
+
   const clearCache = async () => {
     try {
       await module?.clearCache();
@@ -38,85 +43,92 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  if (status !== "authenticated") return <p>Iniciá sesión para administrar tus datos.</p>;
+  if (status === "signed-out") {
+    return (
+      <EmptyState
+        action={
+          <Button asChild>
+            <a href="/login">
+              <LogIn aria-hidden="true" className="mr-2 h-4 w-4" />
+              Iniciar sesión
+            </a>
+          </Button>
+        }
+        as="h1"
+        icon={LogIn}
+        title="Iniciá sesión para ver la configuración"
+      />
+    );
+  }
 
   return (
-    <div className="container mx-auto max-w-4xl py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <a href="/">
-          <Button variant="outline">Back to Home</Button>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="space-y-3">
+        <a
+          className="-mx-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          href="/"
+        >
+          <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
+          Pacientes
         </a>
+        <h1 className="text-2xl font-semibold tracking-tight">Configuración</h1>
       </div>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <SyncControls />
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Database Management</CardTitle>
-            <CardDescription>Manage local patient data</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              className="w-full"
-              disabled={!module || isSyncing}
-              variant="outline"
-              onClick={() => {
-                void clearCache();
-              }}
-            >
-              Limpiar caché sincronizado
-            </Button>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Se quitan de este dispositivo solo las fichas sin cambios pendientes. Las fichas del
-              servidor y los cambios por enviar se conservan.
-            </p>
-            <Button
-              className="mt-4 w-full"
-              variant="outline"
-              onClick={() => {
-                void exportLegacy();
-              }}
-            >
-              Exportar datos de la versión anterior
-            </Button>
-            <p className="mt-2 text-sm text-muted-foreground">
-              El caché anterior se conserva como respaldo para recuperar cambios pendientes. La
-              exportación incluye historias clínicas: guardala en un lugar privado.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="mt-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>System Information</CardTitle>
-            <CardDescription>Technical details about the application</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="font-medium">App Version:</span>
-                <span>1.0.0</span>
+      {status === "loading" ? (
+        <div className="grid gap-6 md:grid-cols-2">
+          <p className="sr-only" role="status">
+            Cargando configuración…
+          </p>
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      ) : (
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <SyncControls />
+          <Card>
+            <CardHeader>
+              <CardTitle>Datos en este dispositivo</CardTitle>
+              <CardDescription>
+                Las fichas se guardan en este navegador para que puedas usarlas sin conexión.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Button
+                  className="w-full"
+                  disabled={!module || isSyncing}
+                  variant="outline"
+                  onClick={() => {
+                    void clearCache();
+                  }}
+                >
+                  <Trash2 aria-hidden="true" className="mr-2 h-4 w-4" />
+                  Limpiar caché sincronizado
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  Se quitan de este dispositivo solo las fichas sin cambios pendientes. Las fichas
+                  del servidor y los cambios por enviar se conservan.
+                </p>
               </div>
-              <div className="flex justify-between">
-                <span className="font-medium">Database Version:</span>
-                <span>1</span>
+              <div className="space-y-2">
+                <Button
+                  className="w-full"
+                  variant="outline"
+                  onClick={() => {
+                    void exportLegacy();
+                  }}
+                >
+                  <Download aria-hidden="true" className="mr-2 h-4 w-4" />
+                  Exportar datos de la versión anterior
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  El caché anterior se conserva como respaldo para recuperar cambios pendientes. La
+                  exportación incluye historias clínicas: guardala en un lugar privado.
+                </p>
               </div>
-              <div className="flex justify-between">
-                <span className="font-medium">Environment:</span>
-                <span>{process.env.NODE_ENV}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <OfflineIndicator fixed={false} />
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
-};
-
-export default AdminDashboard;
+}

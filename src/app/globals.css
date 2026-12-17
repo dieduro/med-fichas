@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
 
@@ -20,56 +22,86 @@
     --secondary-foreground: 240 5.9% 10%;
 
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 4% 38%;
 
-    --accent: 240 4.8% 95.9%;
+    --accent: 240 4.8% 93%;
     --accent-foreground: 240 5.9% 10%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --success: 142 72% 24%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 30 90% 28%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 240 5.9% 88%;
+    --input: 240 5% 52%;
     --ring: 240 10% 3.9%;
 
     --radius: 0.5rem;
   }
 
   .dark {
+    color-scheme: dark;
+
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 3.9%;
+    --card: 240 7% 7%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 240 10% 3.9%;
+    --popover: 240 6% 12%;
     --popover-foreground: 0 0% 98%;
 
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
 
-    --secondary: 240 3.7% 15.9%;
+    --secondary: 240 4% 17%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 68%;
 
-    --accent: 240 3.7% 15.9%;
+    --accent: 240 4% 22%;
     --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 90% 71%;
+    --destructive-foreground: 240 10% 3.9%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --success: 142 65% 58%;
+    --success-foreground: 240 10% 3.9%;
+
+    --warning: 38 92% 60%;
+    --warning-foreground: 240 10% 3.9%;
+
+    --border: 240 4% 20%;
+    --input: 240 4% 50%;
+    --ring: 240 5% 84%;
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 7.5rem;
+  }
+
   body {
     @apply bg-background text-foreground;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

@@ -1,62 +1,66 @@
 "use client";
 
-import React from "react";
-
+import {Badge, type BadgeProps} from "./badge";
 import {Button} from "./button";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "./card";
-import {Badge} from "./badge";
+import {ErrorAlert} from "./alert";
 
 import {usePatients} from "@/components/providers/PatientsProvider";
+import {
+  describeSync,
+  lastSyncText,
+  pendingChanges,
+  syncState,
+  type SyncState,
+} from "@/components/SyncStatus";
 
-export const SyncControls: React.FC = () => {
-  const {isOnline, isSyncing, error, lastSyncTime, module, pendingCount} = usePatients();
-  const syncErrors = error ? [error] : [];
+const badge: Record<SyncState["kind"], BadgeProps["variant"]> = {
+  offline: "outline",
+  syncing: "secondary",
+  failed: "destructive",
+  pending: "warning",
+  synced: "success",
+};
+
+export default function SyncControls() {
+  const patients = usePatients();
+  const {isOnline, isSyncing, error, lastSyncTime, module, pendingCount} = patients;
+  const state = syncState(patients);
+  const {Icon, label} = describeSync(state);
 
   return (
-    <Card className="w-full">
+    <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Sync Controls</CardTitle>
-          <Badge variant={isOnline ? "success" : "destructive"}>
-            {isOnline ? "Online" : "Offline"}
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle>Sincronización</CardTitle>
+          <Badge className="gap-1.5" variant={badge[state.kind]}>
+            <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+            {state.kind === "pending" ? "Pendiente" : label}
           </Badge>
         </div>
-        <CardDescription>Manage data synchronization with the server</CardDescription>
+        <CardDescription>
+          Los cambios se guardan primero en este dispositivo y se envían al servidor cuando hay
+          conexión.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p>{pendingCount} cambio(s) pendiente(s)</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            className="flex-1"
-            disabled={!module || !isOnline || isSyncing}
-            variant="default"
-            onClick={() => {
-              void module?.sync();
-            }}
-          >
-            {isSyncing ? "Syncing..." : "Sync Now"}
-          </Button>
-        </div>
-
-        {syncErrors.length > 0 && (
-          <div className="mt-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-            <h4 className="font-medium">Sync Errors:</h4>
-            <ul className="mt-1 list-inside list-disc">
-              {syncErrors.map((error, index) => (
-                <li key={index}>{error}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {lastSyncTime ? (
-          <p className="text-sm text-muted-foreground">
-            Last synced: {lastSyncTime.toLocaleString()}
-          </p>
+        <p>{pendingCount ? pendingChanges(pendingCount) : "No hay cambios pendientes."}</p>
+        <Button
+          className="w-full"
+          disabled={!module || !isOnline || isSyncing}
+          onClick={() => {
+            void module?.sync();
+          }}
+        >
+          {isSyncing ? "Sincronizando…" : "Sincronizar ahora"}
+        </Button>
+        {error ? (
+          <ErrorAlert title="No se pudo sincronizar">
+            <p>{error}</p>
+          </ErrorAlert>
         ) : null}
+        <p className="text-sm text-muted-foreground">{lastSyncText(lastSyncTime)}</p>
       </CardContent>
     </Card>
   );
-};
-
-export default SyncControls;
+}

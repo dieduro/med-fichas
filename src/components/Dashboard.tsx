@@ -1,88 +1,127 @@
 "use client";
 
-import React, {useRef, useState} from "react";
-import {Settings, Plus, X} from "lucide-react";
+import {useEffect, useRef, useState} from "react";
+import {LogIn, Plus, Search, X} from "lucide-react";
 
-import PatientsList from "./PatientsList";
-import SearchIcon from "./svg/Search";
-import {SubtleOfflineIndicator} from "./ui/SubtleOfflineIndicator";
+import PatientsList, {PatientsListSkeleton} from "./PatientsList";
+import {SyncStatus} from "./SyncStatus";
 import {usePatients} from "./providers/PatientsProvider";
+import {useDocumentTitle} from "./use-document-title";
 
+import {ErrorAlert} from "@/components/ui/alert";
+import {Button, buttonVariants} from "@/components/ui/button";
+import {EmptyState} from "@/components/ui/empty-state";
 import {Input} from "@/components/ui/input";
-import {Button} from "@/components/ui/button";
+import {cn} from "@/lib/utils";
 
-const Dashboard = () => {
+function isTyping(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.closest("input, textarea, select") !== null)
+  );
+}
+
+export default function Dashboard() {
   const {patients, ready, status, error, module, isSyncing} = usePatients();
   const [searchValue, setSearchValue] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const loadingPatients = !ready || (isSyncing && patients.length === 0 && !error);
+  const loading = !ready || (isSyncing && patients.length === 0 && !error);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value);
-  };
+  useDocumentTitle("Pacientes");
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTyping(event.target)) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
 
-  const createNewPatient = () => {
-    window.location.assign("/patient/new");
-  };
+    document.addEventListener("keydown", focusSearch);
+
+    return () => document.removeEventListener("keydown", focusSearch);
+  }, []);
+
+  if (status === "signed-out") {
+    return (
+      <EmptyState
+        action={
+          <Button asChild>
+            <a href="/login">
+              <LogIn aria-hidden="true" className="mr-2 h-4 w-4" />
+              Iniciar sesión
+            </a>
+          </Button>
+        }
+        as="h1"
+        icon={LogIn}
+        title="Iniciá sesión para ver tus pacientes"
+      >
+        Tus fichas quedan guardadas en tu cuenta y disponibles en este dispositivo aun sin conexión.
+      </EmptyState>
+    );
+  }
 
   return (
-    <div className="-mx-4 flex flex-col sm:mx-0">
-      <header className="flex items-center gap-3 border-b py-4 sm:px-6">
-        <div aria-label="Buscar pacientes" className="relative min-w-0 flex-1" role="search">
-          <SearchIcon className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            ref={searchRef}
-            aria-label="Buscar pacientes por nombre u obra social"
-            autoComplete="off"
-            className="h-11 w-full pl-9 pr-11 text-base md:text-sm [&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Nombre u obra social"
-            type="search"
-            value={searchValue}
-            onChange={handleSearchChange}
-          />
-          {searchValue ? (
-            <Button
-              aria-label="Limpiar búsqueda"
-              className="absolute right-0 top-0 h-11 w-11"
-              size="icon"
-              variant="ghost"
-              onClick={() => {
-                setSearchValue("");
-                searchRef.current?.focus();
-              }}
-            >
-              <X aria-hidden="true" className="h-4 w-4" />
+    <div className="space-y-4 pb-24 md:pb-0">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Pacientes</h1>
+        <div className="flex items-center gap-2">
+          {status === "authenticated" && ready ? <SyncStatus /> : null}
+          {status === "authenticated" ? (
+            <Button asChild className="hidden md:inline-flex">
+              <a href="/patient/new">
+                <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
+                Nuevo paciente
+              </a>
             </Button>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <Button asChild className="h-11 w-11" size="icon" variant="ghost">
-            <a aria-label="Configuración" href="/admin">
-              <Settings aria-hidden="true" className="h-5 w-5" />
-            </a>
-          </Button>
-          <SubtleOfflineIndicator />
+      </div>
+      <search className="relative block">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          ref={searchRef}
+          aria-keyshortcuts="/"
+          aria-label="Buscar pacientes por nombre u obra social"
+          autoComplete="off"
+          className="pl-9 pr-11 [&::-webkit-search-cancel-button]:appearance-none"
+          placeholder="Nombre u obra social"
+          type="search"
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+        />
+        {searchValue ? (
           <Button
-            className="hidden md:flex"
-            disabled={status !== "authenticated"}
-            onClick={createNewPatient}
+            aria-label="Limpiar búsqueda"
+            className="absolute right-0 top-0"
+            size="icon"
+            variant="ghost"
+            onClick={() => {
+              setSearchValue("");
+              searchRef.current?.focus();
+            }}
           >
-            Nuevo Paciente
+            <X aria-hidden="true" className="h-4 w-4" />
           </Button>
-        </div>
-      </header>
-      <main className="relative min-w-0 flex-1 pb-28 pt-6 sm:px-6 md:pb-6">
-        {status === "signed-out" ? (
-          <a href="/login">Iniciá sesión para ver tus pacientes</a>
-        ) : loadingPatients ? (
-          <p aria-live="polite" role="status">
-            Cargando pacientes...
-          </p>
         ) : (
-          <div>
-            {error ? (
-              <div className="mb-4 space-y-2" role="alert">
-                <p>{error}</p>
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border px-1.5 font-sans text-xs text-muted-foreground md:block"
+          >
+            /
+          </kbd>
+        )}
+      </search>
+      {loading ? (
+        <PatientsListSkeleton />
+      ) : (
+        <>
+          {error ? (
+            <ErrorAlert
+              action={
                 <Button
                   disabled={isSyncing || !module}
                   variant="outline"
@@ -90,28 +129,31 @@ const Dashboard = () => {
                     void module?.sync();
                   }}
                 >
-                  {isSyncing ? "Reintentando..." : "Reintentar"}
+                  {isSyncing ? "Reintentando…" : "Reintentar"}
                 </Button>
-              </div>
-            ) : null}
-            {patients.length > 0 || !error ? (
-              <PatientsList patients={patients} searchValue={searchValue} />
-            ) : null}
-          </div>
-        )}
-
-        <Button
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-40 h-14 w-14 rounded-full p-0 shadow-lg md:hidden"
-          disabled={status !== "authenticated"}
-          size="icon"
-          onClick={createNewPatient}
+              }
+              title="No se pudo sincronizar"
+            >
+              <p>{error}</p>
+            </ErrorAlert>
+          ) : null}
+          {patients.length > 0 || !error ? (
+            <PatientsList patients={patients} searchValue={searchValue} />
+          ) : null}
+        </>
+      )}
+      {status === "authenticated" ? (
+        <a
+          className={cn(
+            buttonVariants({size: "icon"}),
+            "fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-4 z-40 h-14 w-14 rounded-full shadow-lg md:hidden",
+          )}
+          href="/patient/new"
         >
-          <Plus className="h-6 w-6" />
-          <span className="sr-only">Nuevo Paciente</span>
-        </Button>
-      </main>
+          <Plus aria-hidden="true" className="h-6 w-6" />
+          <span className="sr-only">Nuevo paciente</span>
+        </a>
+      ) : null}
     </div>
   );
-};
-
-export default Dashboard;
+}

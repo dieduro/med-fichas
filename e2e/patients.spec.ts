@@ -1,49 +1,6 @@
 import {test, expect} from "@playwright/test";
 
-const userId = "63ec1aa8-07fe-4c01-8f3b-7e6da32b5a16";
-const user = {
-  id: userId,
-  aud: "authenticated",
-  app_metadata: {},
-  user_metadata: {},
-  email: "patient-test@example.test",
-  created_at: "2026-01-01",
-};
-const patient = {
-  id: "6413203a-ab73-43dc-b92a-466c2282c99f",
-  full_name: "Paciente remoto",
-  email: "",
-  phone_number: "",
-  gender: "other",
-  dob: null,
-  notes: "Historia inicial",
-  health_insurance: "",
-  user_id: "system",
-};
-
-function sessionCookie(account: typeof user) {
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  const token = [
-    Buffer.from(JSON.stringify({alg: "HS256", typ: "JWT"})).toString("base64url"),
-    Buffer.from(JSON.stringify({sub: account.id, exp})).toString("base64url"),
-    "test-signature",
-  ].join(".");
-  const session = {
-    access_token: token,
-    refresh_token: "test-refresh-token",
-    expires_in: 3600,
-    expires_at: exp,
-    token_type: "bearer",
-    user: account,
-  };
-
-  return {
-    name: "sb-patients-auth-token",
-    value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
-    domain: "localhost",
-    path: "/",
-  };
-}
+import {mockSupabase, patient, sessionCookie, signIn, user, type StoredPatient} from "./support";
 
 test("patient navigation, durable edits and reload work offline; reconnect sends the latest edit", async ({
   page,
@@ -51,43 +8,26 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
 }) => {
   let activeUser = user;
   const unnamed = {...patient, id: "c507b775-00d5-49ba-9a0d-46823d0f2c74", full_name: ""};
-  const records = new Map([
+  const records = new Map<string, StoredPatient>([
     [patient.id, patient],
     [unnamed.id, unnamed],
   ]);
   const writes: Record<string, unknown>[] = [];
 
-  await context.route("https://patients.example.test/**", async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-
-    if (url.pathname === "/auth/v1/user") return route.fulfill({json: activeUser});
-    if (url.pathname === "/auth/v1/logout") return route.fulfill({status: 204});
-    if (request.method() === "POST") {
-      const data: typeof patient = request.postDataJSON();
-
+  await mockSupabase(context, {
+    account: () => activeUser,
+    list: (url) =>
+      [...records.values()].filter(
+        (record) =>
+          !url.searchParams.has("user_id") ||
+          url.searchParams.get("user_id") === `eq.${record.user_id}`,
+      ),
+    save: (data) => {
       records.set(data.id, data);
       writes.push(data);
-
-      return route.fulfill({json: {id: data.id}});
-    }
-
-    return route.fulfill({
-      json: url.searchParams.has("id")
-        ? []
-        : [...records.values()].filter(
-            (record) =>
-              !url.searchParams.has("user_id") ||
-              url.searchParams.get("user_id") === `eq.${record.user_id}`,
-          ),
-    });
+    },
   });
-  await page.goto("/");
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {timeout: 15000})
-    .toBe(true);
-  await context.addCookies([sessionCookie(user)]);
-  await page.reload();
+  await signIn(page, context);
   await expect(page.getByRole("link", {name: patient.full_name, exact: true})).toBeVisible();
   await expect(page.getByRole("link", {name: "Paciente sin nombre", exact: true})).toBeVisible();
   await page.getByRole("link", {name: "Paciente sin nombre", exact: true}).click();
@@ -97,7 +37,7 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
   await page.getByRole("link", {name: "Volver", exact: true}).click();
 
   await context.setOffline(true);
-  await page.getByRole("button", {name: "Nuevo Paciente", exact: true}).first().click();
+  await page.getByRole("link", {name: "Nuevo paciente", exact: true}).first().click();
   await expect(page).toHaveURL(/\/patient\/new$/);
   await page.getByLabel("Nombre", {exact: true}).fill("Paciente offline");
   await page.getByLabel("Historia clínica").fill("Edición uno");
@@ -128,12 +68,14 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
   await page.getByRole("link", {name: "Volver", exact: true}).click();
   await expect(page.getByRole("link", {name: "Paciente recuperado", exact: true})).toBeVisible();
 
-  await page.getByRole("button", {name: "Logout", exact: true}).click();
+  await page.getByRole("button", {name: "Menú de la cuenta"}).click();
+  await page.getByRole("menuitem", {name: "Cerrar sesión"}).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/");
   await expect(
-    page.getByRole("link", {name: "Iniciá sesión para ver tus pacientes"}),
+    page.getByRole("heading", {name: "Iniciá sesión para ver tus pacientes"}),
   ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", {name: "Iniciar sesión"})).toBeVisible();
   await expect(page.getByRole("link", {name: "Paciente offline", exact: true})).toHaveCount(0);
 
   activeUser = {
@@ -153,23 +95,10 @@ test("unreadable responses show a friendly retry instead of JSON or an empty reg
 }) => {
   let corrected = false;
 
-  await context.route("https://patients.example.test/**", async (route) => {
-    const url = new URL(route.request().url());
-
-    if (url.pathname === "/auth/v1/user") return route.fulfill({json: user});
-
-    return route.fulfill({
-      json: url.searchParams.has("id")
-        ? []
-        : [{...patient, id: corrected ? patient.id : "invalid-id"}],
-    });
+  await mockSupabase(context, {
+    list: () => [{...patient, id: corrected ? patient.id : "invalid-id"}],
   });
-  await page.goto("/");
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {timeout: 15000})
-    .toBe(true);
-  await context.addCookies([sessionCookie(user)]);
-  await page.reload();
+  await signIn(page, context);
   await expect(
     page.getByText(
       "No se pudieron cargar los pacientes porque algunos datos tienen un formato incompatible.",
@@ -191,20 +120,9 @@ test("mobile list supports accented search, insurance search and clear without l
 }) => {
   const mobilePatient = {...patient, full_name: "María González", health_insurance: "OSDE"};
 
-  await context.route("https://patients.example.test/**", async (route) => {
-    const url = new URL(route.request().url());
-
-    if (url.pathname === "/auth/v1/user") return route.fulfill({json: user});
-
-    return route.fulfill({json: url.searchParams.has("id") ? [] : [mobilePatient]});
-  });
+  await mockSupabase(context, {list: () => [mobilePatient]});
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto("/");
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {timeout: 15000})
-    .toBe(true);
-  await context.addCookies([sessionCookie(user)]);
-  await page.reload();
+  await signIn(page, context);
   const patientLink = page.getByRole("link", {name: mobilePatient.full_name, exact: true});
   const search = page.getByRole("searchbox", {name: "Buscar pacientes por nombre u obra social"});
 
@@ -219,9 +137,9 @@ test("mobile list supports accented search, insurance search and clear without l
 
       expect(bounds?.height).toBeGreaterThanOrEqual(64);
       expect(bounds?.x).toBeLessThanOrEqual(30);
-      await expect(page.getByRole("columnheader", {name: "Obra Social"})).toBeHidden();
+      await expect(page.getByRole("columnheader", {name: "Cobertura"})).toBeHidden();
     } else {
-      await expect(page.getByRole("columnheader", {name: "Obra Social"})).toBeVisible();
+      await expect(page.getByRole("columnheader", {name: "Cobertura"})).toBeVisible();
     }
   }
   await page.setViewportSize({width: 390, height: 844});
@@ -246,28 +164,16 @@ test("patient form fits phones and saves personal, contact and clinical details"
   page,
   context,
 }) => {
-  let storedPatient = {...patient};
+  let storedPatient: StoredPatient = {...patient};
 
-  await context.route("https://patients.example.test/**", async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-
-    if (url.pathname === "/auth/v1/user") return route.fulfill({json: user});
-    if (request.method() === "POST") {
-      storedPatient = request.postDataJSON();
-
-      return route.fulfill({json: {id: storedPatient.id}});
-    }
-
-    return route.fulfill({json: url.searchParams.has("id") ? [] : [storedPatient]});
+  await mockSupabase(context, {
+    list: () => [storedPatient],
+    save: (data) => {
+      storedPatient = data;
+    },
   });
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto("/");
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {timeout: 15000})
-    .toBe(true);
-  await context.addCookies([sessionCookie(user)]);
-  await page.reload();
+  await signIn(page, context);
   await page.getByRole("link", {name: patient.full_name, exact: true}).click();
   await expect(page.getByRole("heading", {name: patient.full_name, exact: true})).toBeVisible();
 
@@ -283,7 +189,7 @@ test("patient form fits phones and saves personal, contact and clinical details"
       "Teléfono",
       "Email",
       "Obra social o prepaga",
-      "Segunda cobertura (opcional)",
+      "Código adicional",
       "Historia clínica",
     ]) {
       const control = page.getByLabel(label, {exact: true});
@@ -309,13 +215,17 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await expect(save).toBeInViewport();
   await page.getByLabel("Nombre", {exact: true}).fill("María González");
   await page.getByLabel("Fecha de nacimiento").fill("1990-05-14");
-  await page.getByRole("combobox", {name: "Género"}).click();
-  await page.getByRole("option", {name: "Femenino"}).click();
+  await page.getByRole("combobox", {name: "Género"}).selectOption("female");
   await page.getByLabel("Teléfono").fill("11 5555 1234");
   await page.getByLabel("Email", {exact: true}).fill("maria@example.test");
   await page.getByLabel("Obra social o prepaga").fill("OSDE");
-  await page.getByLabel("Segunda cobertura (opcional)").fill("IOMA");
-  await page.getByLabel("Código de segunda cobertura").selectOption("VF");
+  await page.getByLabel("Obra social o prepaga").press("Escape");
+  await page.getByRole("button", {name: "Agregar segunda cobertura"}).click();
+  const secondCoverage = page.getByRole("group", {name: "Segunda cobertura"});
+
+  await expect(secondCoverage.getByLabel("Obra social o prepaga")).toBeFocused();
+  await secondCoverage.getByLabel("Obra social o prepaga").fill("IOMA");
+  await secondCoverage.getByLabel("Código adicional").selectOption("VF");
   await page.getByLabel("Historia clínica").fill("Consulta de seguimiento.\nEvolución favorable.");
   await expect(save).toBeInViewport();
   await save.click();
@@ -335,7 +245,7 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await expect(page.getByLabel("Nombre", {exact: true})).toHaveValue("María González");
   await expect(page.getByLabel("Historia clínica")).toHaveValue(storedPatient.notes);
   await page.getByRole("link", {name: "Volver", exact: true}).click();
-  await page.getByRole("button", {name: "Nuevo Paciente", exact: true}).click();
+  await page.getByRole("link", {name: "Nuevo paciente", exact: true}).click();
   await expect(page.getByRole("heading", {name: "Nuevo paciente", exact: true})).toBeVisible();
   await expect(page.getByLabel("Nombre", {exact: true})).toBeEmpty();
   await expect(page.getByLabel("Nombre", {exact: true})).toHaveAttribute("required", "");

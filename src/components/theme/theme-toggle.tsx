@@ -1,55 +1,45 @@
 "use client";
 
-import * as React from "react";
-import {Moon, Sun} from "lucide-react";
+import {Monitor, Moon, Sun} from "lucide-react";
 import {useTheme} from "next-themes";
 
 import {Button} from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+const themes = [
+  {value: "light", label: "Claro", Icon: Sun},
+  {value: "dark", label: "Oscuro", Icon: Moon},
+  {value: "system", label: "Sistema", Icon: Monitor},
+] as const;
 
 export function ThemeToggle() {
   const {theme, setTheme} = useTheme();
 
-  const handleThemeChange = (newTheme: string) => {
-    console.log(`Changing theme from ${theme} to ${newTheme}`);
-
-    // Directly manipulate the document class for instant feedback
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else if (newTheme === "light") {
-      document.documentElement.classList.remove("dark");
-    } else if (newTheme === "system") {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-      if (prefersDark) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-    }
-
-    // Also update through next-themes
-    setTheme(newTheme);
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="icon" variant="ghost">
-          <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
+        <Button aria-label="Cambiar tema" size="icon" variant="ghost">
+          <Sun aria-hidden="true" className="h-5 w-5 dark:hidden" />
+          <Moon aria-hidden="true" className="hidden h-5 w-5 dark:block" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleThemeChange("light")}>Light</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleThemeChange("dark")}>Dark</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleThemeChange("system")}>System</DropdownMenuItem>
+        <DropdownMenuLabel>Tema</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+          {themes.map(({value, label, Icon}) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <Icon aria-hidden="true" className="mr-2 h-4 w-4" />
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
