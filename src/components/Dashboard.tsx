@@ -12,6 +12,7 @@ import {ErrorAlert} from "@/components/ui/alert";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {EmptyState} from "@/components/ui/empty-state";
 import {Input} from "@/components/ui/input";
+import {cn} from "@/lib/utils";
 
 function isTyping(target: EventTarget | null) {
   return (
@@ -143,11 +144,10 @@ export default function Dashboard() {
       )}
       {status === "authenticated" ? (
         <a
-          className={buttonVariants({
-            size: "icon",
-            className:
-              "fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-4 z-40 h-14 w-14 rounded-full shadow-lg md:hidden",
-          })}
+          className={cn(
+            buttonVariants({size: "icon"}),
+            "fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-4 z-40 h-14 w-14 rounded-full shadow-lg md:hidden",
+          )}
           href="/patient/new"
         >
           <Plus aria-hidden="true" className="h-6 w-6" />

@@ -189,7 +189,7 @@ test("patient form fits phones and saves personal, contact and clinical details"
       "Teléfono",
       "Email",
       "Obra social o prepaga",
-      "Segunda cobertura (opcional)",
+      "Código adicional",
       "Historia clínica",
     ]) {
       const control = page.getByLabel(label, {exact: true});
@@ -219,8 +219,13 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await page.getByLabel("Teléfono").fill("11 5555 1234");
   await page.getByLabel("Email", {exact: true}).fill("maria@example.test");
   await page.getByLabel("Obra social o prepaga").fill("OSDE");
-  await page.getByLabel("Segunda cobertura (opcional)").fill("IOMA");
-  await page.getByLabel("Código de segunda cobertura").selectOption("VF");
+  await page.getByLabel("Obra social o prepaga").press("Escape");
+  await page.getByRole("button", {name: "Agregar segunda cobertura"}).click();
+  const secondCoverage = page.getByRole("group", {name: "Segunda cobertura"});
+
+  await expect(secondCoverage.getByLabel("Obra social o prepaga")).toBeFocused();
+  await secondCoverage.getByLabel("Obra social o prepaga").fill("IOMA");
+  await secondCoverage.getByLabel("Código adicional").selectOption("VF");
   await page.getByLabel("Historia clínica").fill("Consulta de seguimiento.\nEvolución favorable.");
   await expect(save).toBeInViewport();
   await save.click();

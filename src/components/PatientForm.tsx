@@ -1,10 +1,11 @@
 "use client";
 
-import React, {useState} from "react";
+import React, {useRef, useState} from "react";
+import {Plus, Trash2} from "lucide-react";
 import {toast} from "sonner";
 import {ZodError} from "zod";
 
-import HealthInsuranceField from "./HealthInsuranceField";
+import HealthInsuranceField, {EmptyCoverageInputs} from "./HealthInsuranceField";
 import {usePatients} from "./providers/PatientsProvider";
 import {useDocumentTitle} from "./use-document-title";
 
@@ -14,7 +15,7 @@ import {Input} from "@/components/ui/input";
 import {NativeSelect} from "@/components/ui/native-select";
 import {Textarea} from "@/components/ui/textarea";
 import {Button, buttonVariants} from "@/components/ui/button";
-import {secondaryInsurance} from "@/lib/health-insurances/catalog";
+import {secondaryInsurance, type HealthInsuranceValue} from "@/lib/health-insurances/catalog";
 import {patientDraftSchema, type Patient} from "@/types/Patient";
 
 const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) => {
@@ -22,6 +23,15 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
   const {module} = usePatients();
   const [patientId, setPatientId] = useState(patient?.id);
   const [isSaving, setIsSaving] = useState(false);
+  const storedSecondary = secondaryInsurance(initialPatient ?? {});
+  const secondaryOriginal =
+    storedSecondary.health_insurance_original ?? storedSecondary.health_insurance ?? "";
+  const [secondary, setSecondary] = useState<{key: number; value: HealthInsuranceValue} | null>(
+    storedSecondary.health_insurance || storedSecondary.health_insurance_code
+      ? {key: 0, value: storedSecondary}
+      : null,
+  );
+  const focusAfterRender = useRef<"secondary" | "add" | null>(null);
 
   useDocumentTitle(patient ? patient.full_name.trim() || "Paciente sin nombre" : "Nuevo paciente");
 
@@ -128,7 +138,7 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
             </div>
           </fieldset>
           <fieldset className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-            <legend className="mb-4 text-base font-semibold">Contacto y cobertura</legend>
+            <legend className="mb-4 text-base font-semibold">Contacto</legend>
             <div className="min-w-0 space-y-2">
               <Label htmlFor="phone_number">Teléfono</Label>
               <Input
@@ -152,10 +162,69 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
                 type="email"
               />
             </div>
-            <div className="min-w-0 space-y-2 sm:col-span-2">
-              <HealthInsuranceField value={patient ?? {}} />
-              <HealthInsuranceField secondary value={secondaryInsurance(patient ?? {})} />
-            </div>
+          </fieldset>
+          <fieldset className="grid min-w-0 gap-4">
+            <legend className="mb-4 text-base font-semibold">Cobertura</legend>
+            <HealthInsuranceField
+              legend="Cobertura principal"
+              name="health_insurance"
+              value={patient ?? {}}
+            />
+            {secondary ? (
+              <HealthInsuranceField
+                key={secondary.key}
+                action={
+                  <Button
+                    className="mt-3 px-2 text-muted-foreground"
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      focusAfterRender.current = "add";
+                      setSecondary(null);
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" className="mr-2 h-4 w-4" />
+                    Quitar segunda cobertura
+                  </Button>
+                }
+                inputRef={(node) => {
+                  if (node && focusAfterRender.current === "secondary") {
+                    focusAfterRender.current = null;
+                    node.focus();
+                  }
+                }}
+                legend="Segunda cobertura"
+                name="secondary_health_insurance"
+                value={secondary.value}
+              />
+            ) : (
+              <div>
+                <EmptyCoverageInputs
+                  name="secondary_health_insurance"
+                  original={secondaryOriginal}
+                />
+                <Button
+                  ref={(node) => {
+                    if (node && focusAfterRender.current === "add") {
+                      focusAfterRender.current = null;
+                      node.focus();
+                    }
+                  }}
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    focusAfterRender.current = "secondary";
+                    setSecondary({
+                      key: Date.now(),
+                      value: {health_insurance: "", health_insurance_original: secondaryOriginal},
+                    });
+                  }}
+                >
+                  <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
+                  Agregar segunda cobertura
+                </Button>
+              </div>
+            )}
           </fieldset>
           <div className="min-w-0 space-y-2">
             <Label className="text-base font-semibold" htmlFor="notes">
