@@ -311,3 +311,34 @@ test("failed refreshes retain cached patients and hide technical error payloads"
     "No se pudo sincronizar. Revisá tu conexión e intentá nuevamente.",
   );
 });
+
+test("both insurance selections survive offline sync and independent edits", async (t) => {
+  const env = setup(t);
+  const saved = await env.module.save({
+    ...draft,
+    health_insurance: "I.O.M.A.",
+    health_insurance_code: "CSB",
+    secondary_health_insurance: "OSDE",
+    secondary_health_insurance_code: "VF",
+  });
+
+  assert.equal(saved.health_insurance_id, "ioma");
+  assert.equal(saved.secondary_health_insurance_id, "osde");
+  env.connect();
+  await env.module.sync();
+  assert.deepEqual(env.records.get(saved.id), saved);
+  const edited = await env.module.save(
+    {
+      ...saved,
+      secondary_health_insurance: "",
+      secondary_health_insurance_id: null,
+      secondary_health_insurance_code: null,
+    },
+    saved.id,
+  );
+
+  assert.equal(edited.secondary_health_insurance_id, null);
+  assert.equal(edited.secondary_health_insurance_original, "OSDE");
+  assert.equal(edited.health_insurance_original, "I.O.M.A.");
+  assert.equal(edited.health_insurance_code, "CSB");
+});

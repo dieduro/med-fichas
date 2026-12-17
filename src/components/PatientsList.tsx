@@ -6,6 +6,7 @@ import PatientRow from "./PatientRow";
 import {Table, TableBody, TableHead, TableHeader, TableRow} from "./ui/table";
 import {Button} from "./ui/button";
 
+import {healthInsuranceLabel, secondaryInsurance} from "@/lib/health-insurances/catalog";
 import {Patient} from "@/types/Patient";
 
 function normalizeSearch(value: string) {
@@ -22,9 +23,13 @@ const PatientsList: React.FC<{searchValue: string; patients: Patient[]}> = ({
 }) => {
   const query = normalizeSearch(searchValue);
   const filteredPatients = patients.filter((patient) =>
-    [patient.full_name, patient.health_insurance || ""].some((value) =>
-      normalizeSearch(value).includes(query),
-    ),
+    [
+      patient.full_name,
+      patient.health_insurance,
+      patient.secondary_health_insurance ?? "",
+      healthInsuranceLabel(patient),
+      healthInsuranceLabel(secondaryInsurance(patient)),
+    ].some((value) => normalizeSearch(value).includes(query)),
   );
 
   return (

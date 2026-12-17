@@ -1,0 +1,50 @@
+[
+  {
+    "id": "amebpba",
+    "name": "AMEBPBA - Mutual del Banco Provincia",
+    "legalName": "Asociación Mutualista de Empleados del Banco de la Provincia de Buenos Aires",
+    "acronym": "AMEBPBA",
+    "aliases": ["Bco Provincia", "Banco Provincia", "AMEPBA"],
+    "type": "Mutual",
+    "jurisdiction": "Buenos Aires",
+    "rnas": null,
+    "rnemp": null,
+    "source": {
+      "url": "https://www.gba.gob.ar/economia/entidades_autorizadas_por_decreto_98821",
+      "type": "Provincia de Buenos Aires",
+      "verifiedAt": "2026-12-17"
+    }
+  },
+  {
+    "id": "bienestar-pfa",
+    "name": "Policía Federal Argentina - Superintendencia de Bienestar",
+    "legalName": "Superintendencia de Bienestar de la Policía Federal Argentina",
+    "acronym": "",
+    "aliases": ["Pol Fed", "PFA", "Policía Federal"],
+    "type": "Fuerzas de seguridad",
+    "jurisdiction": "Nacional",
+    "rnas": null,
+    "rnemp": null,
+    "source": {
+      "url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-291-2026-423963/texto",
+      "type": "Ministerio de Economía",
+      "verifiedAt": "2026-12-17"
+    }
+  },
+  {
+    "id": "casa-abogados",
+    "name": "CASA Sistema de Salud - Abogados de Buenos Aires",
+    "legalName": "Caja de Previsión Social para Abogados de la Provincia de Buenos Aires",
+    "acronym": "",
+    "aliases": ["CASA", "Caja de Abogados"],
+    "type": "Caja profesional",
+    "jurisdiction": "Buenos Aires",
+    "rnas": null,
+    "rnemp": null,
+    "source": {
+      "url": "https://iadt.com/coberturas/",
+      "type": "Instituto Argentino de Diagnóstico y Tratamiento",
+      "verifiedAt": "2026-12-17"
+    }
+  }
+]

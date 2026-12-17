@@ -4,6 +4,7 @@ import {ChevronRight} from "lucide-react";
 
 import {TableCell, TableRow} from "./ui/table";
 
+import {healthInsuranceLabel, secondaryInsurance} from "@/lib/health-insurances/catalog";
 import {Patient} from "@/types/Patient";
 
 interface PatientRowProps {
@@ -11,6 +12,12 @@ interface PatientRowProps {
 }
 
 const PatientRow: React.FC<PatientRowProps> = ({patient}) => {
+  const coverage = [
+    healthInsuranceLabel(patient),
+    healthInsuranceLabel(secondaryInsurance(patient)),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const href = `/patient/${patient.id}`;
 
   const handleClick = (e: React.MouseEvent<HTMLTableRowElement>) => {
@@ -32,7 +39,7 @@ const PatientRow: React.FC<PatientRowProps> = ({patient}) => {
           <span className="min-w-0 break-words">
             <span className="font-medium">{patient.full_name.trim() || "Paciente sin nombre"}</span>
             <span className="mt-1 block text-sm text-muted-foreground sm:hidden">
-              {patient.health_insurance || "Sin obra social registrada"}
+              {coverage || "Sin obra social registrada"}
             </span>
           </span>
           <ChevronRight
@@ -41,7 +48,7 @@ const PatientRow: React.FC<PatientRowProps> = ({patient}) => {
           />
         </a>
       </TableCell>
-      <TableCell className="hidden sm:table-cell">{patient.health_insurance || "-"}</TableCell>
+      <TableCell className="hidden sm:table-cell">{coverage || "-"}</TableCell>
     </TableRow>
   );
 };
