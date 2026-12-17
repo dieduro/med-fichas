@@ -35,3 +35,20 @@ Los archivos subidos a Supabase Storage no forman parte de estos dumps de base d
 Continuá con [la migración de coberturas](health-insurances.md) únicamente cuando existan los archivos del backup, sus sumas y una restauración de prueba exitosa. Conservá la copia después de migrar.
 
 Una recuperación sobre la base original puede sobrescribir datos posteriores al backup. Antes de ejecutarla, corresponde mostrar el banner de acciones destructivas del usuario, detallar qué se reemplazará y esperar su autorización explícita.
+
+## Reversión selectiva de las coberturas históricas
+
+Si el problema es la interfaz, priorizá volver a la versión anterior de la aplicación y conservar el esquema. Mientras tanto, evitá editar coberturas desde clientes viejos porque pueden dejar los IDs desactualizados. Coordiná la sincronización de las ediciones pendientes antes de revertir datos.
+
+El [script de reversión](../src/scripts/health-insurances-rollback.sql) corresponde exclusivamente al lote histórico de diciembre de 2026. Requiere el archivo privado `insurance-cohort.sha256` guardado junto al respaldo posterior a las migraciones. Contiene una huella SHA-256 por ficha calculada sobre la fila JSONB completa en UTC, tras reproducir la última migración sobre su copia previa. No regeneres esas huellas desde la base actual. Las filas nuevas o modificadas quedan excluidas. Esto incluye cambios en campos ajenos a la cobertura.
+
+Desde el directorio privado del respaldo, con la conexión PostgreSQL configurada mediante variables de entorno y el destino verificado, comprobá las sumas y ejecutá la simulación con psql. La variable `SCRIPT` debe apuntar a la ruta absoluta del SQL.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+psql -X -f "$SCRIPT"
+```
+
+La simulación termina en ROLLBACK y muestra las cantidades elegibles y omitidas. Revisá los resultados, prepará un respaldo nuevo, ensayá en una restauración aislada y solicitá autorización explícita antes de cualquier cambio productivo. Solo en ese caso se habilita la escritura con `psql -X -v apply=true -v expected="$ELEGIBLES" -f "$SCRIPT"`, donde ELEGIBLES es el conteo revisado. Un conteo distinto o cero aborta la operación.
+
+La reversión quita el ID y código principales y la segunda cobertura estructurada con su ID. Conserva la cadena original combinada, los campos de texto histórico, las columnas y el catálogo. Comprueba los pacientes y las notas clínicas antes de confirmar la transacción. No revierte ediciones manuales posteriores ni bloquea futuras normalizaciones por parte de la aplicación.
