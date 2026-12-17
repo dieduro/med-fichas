@@ -128,7 +128,8 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
   await page.getByRole("link", {name: "Volver", exact: true}).click();
   await expect(page.getByRole("link", {name: "Paciente recuperado", exact: true})).toBeVisible();
 
-  await page.getByRole("button", {name: "Logout", exact: true}).click();
+  await page.getByRole("button", {name: "Menú de la cuenta"}).click();
+  await page.getByRole("menuitem", {name: "Cerrar sesión"}).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/");
   await expect(

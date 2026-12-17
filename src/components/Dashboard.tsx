@@ -1,7 +1,7 @@
 "use client";
 
 import React, {useRef, useState} from "react";
-import {Settings, Plus, X} from "lucide-react";
+import {Plus, X} from "lucide-react";
 
 import PatientsList from "./PatientsList";
 import SearchIcon from "./svg/Search";
@@ -56,11 +56,6 @@ const Dashboard = () => {
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <Button asChild size="icon" variant="ghost">
-            <a aria-label="Configuración" href="/admin">
-              <Settings aria-hidden="true" className="h-5 w-5" />
-            </a>
-          </Button>
           <SubtleOfflineIndicator />
           <Button
             className="hidden md:flex"
