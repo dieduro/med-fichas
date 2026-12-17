@@ -6,6 +6,7 @@ import {ZodError} from "zod";
 
 import HealthInsuranceField from "./HealthInsuranceField";
 import {usePatients} from "./providers/PatientsProvider";
+import {useDocumentTitle} from "./use-document-title";
 
 import {Card, CardHeader, CardDescription, CardContent, CardFooter} from "@/components/ui/card";
 import {Label} from "@/components/ui/label";
@@ -21,6 +22,8 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
   const {module} = usePatients();
   const [patientId, setPatientId] = useState(patient?.id);
   const [isSaving, setIsSaving] = useState(false);
+
+  useDocumentTitle(patient ? patient.full_name.trim() || "Paciente sin nombre" : "Nuevo paciente");
 
   const handleFormAction = async (formData: FormData) => {
     if (!module || isSaving) return;

@@ -97,7 +97,7 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
   await page.getByRole("link", {name: "Volver", exact: true}).click();
 
   await context.setOffline(true);
-  await page.getByRole("button", {name: "Nuevo Paciente", exact: true}).first().click();
+  await page.getByRole("link", {name: "Nuevo paciente", exact: true}).first().click();
   await expect(page).toHaveURL(/\/patient\/new$/);
   await page.getByLabel("Nombre", {exact: true}).fill("Paciente offline");
   await page.getByLabel("Historia clínica").fill("Edición uno");
@@ -133,8 +133,9 @@ test("patient navigation, durable edits and reload work offline; reconnect sends
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/");
   await expect(
-    page.getByRole("link", {name: "Iniciá sesión para ver tus pacientes"}),
+    page.getByRole("heading", {name: "Iniciá sesión para ver tus pacientes"}),
   ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", {name: "Iniciar sesión"})).toBeVisible();
   await expect(page.getByRole("link", {name: "Paciente offline", exact: true})).toHaveCount(0);
 
   activeUser = {
@@ -220,9 +221,9 @@ test("mobile list supports accented search, insurance search and clear without l
 
       expect(bounds?.height).toBeGreaterThanOrEqual(64);
       expect(bounds?.x).toBeLessThanOrEqual(30);
-      await expect(page.getByRole("columnheader", {name: "Obra Social"})).toBeHidden();
+      await expect(page.getByRole("columnheader", {name: "Cobertura"})).toBeHidden();
     } else {
-      await expect(page.getByRole("columnheader", {name: "Obra Social"})).toBeVisible();
+      await expect(page.getByRole("columnheader", {name: "Cobertura"})).toBeVisible();
     }
   }
   await page.setViewportSize({width: 390, height: 844});
@@ -335,7 +336,7 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await expect(page.getByLabel("Nombre", {exact: true})).toHaveValue("María González");
   await expect(page.getByLabel("Historia clínica")).toHaveValue(storedPatient.notes);
   await page.getByRole("link", {name: "Volver", exact: true}).click();
-  await page.getByRole("button", {name: "Nuevo Paciente", exact: true}).click();
+  await page.getByRole("link", {name: "Nuevo paciente", exact: true}).click();
   await expect(page.getByRole("heading", {name: "Nuevo paciente", exact: true})).toBeVisible();
   await expect(page.getByLabel("Nombre", {exact: true})).toBeEmpty();
   await expect(page.getByLabel("Nombre", {exact: true})).toHaveAttribute("required", "");
