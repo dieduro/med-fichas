@@ -43,22 +43,21 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       </head>
       <body className={`${inter.variable} min-h-screen bg-background font-sans antialiased`}>
         <ThemeProvider>
-          <PWAInitializer>
-            <PatientsProvider>
-              <div className="relative flex min-h-screen flex-col bg-background">
-                <Header />
-                <main className="container flex-1 py-8">{children}</main>
-                <footer className="py-6 md:px-8 md:py-0">
-                  <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
-                    <p className="text-balance text-center text-sm leading-loose text-muted-foreground md:text-left">
-                      © {new Date().getFullYear()} DiegoDuro
-                    </p>
-                  </div>
-                </footer>
-              </div>
-              <Toaster />
-            </PatientsProvider>
-          </PWAInitializer>
+          <PatientsProvider>
+            <div className="relative flex min-h-screen flex-col bg-background">
+              <Header />
+              <main className="container flex-1 py-8">{children}</main>
+              <footer className="py-6 md:px-8 md:py-0">
+                <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
+                  <p className="text-balance text-center text-sm leading-loose text-muted-foreground md:text-left">
+                    © {new Date().getFullYear()} DiegoDuro
+                  </p>
+                </div>
+              </footer>
+            </div>
+            <Toaster />
+          </PatientsProvider>
+          <PWAInitializer />
         </ThemeProvider>
       </body>
     </html>

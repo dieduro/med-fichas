@@ -4,7 +4,6 @@ import React from "react";
 import {toast} from "sonner";
 
 import SyncControls from "./ui/SyncControls";
-import {OfflineIndicator} from "./ui/OfflineIndicator";
 import {Button} from "./ui/button";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "./ui/card";
 import {usePatients} from "./providers/PatientsProvider";
@@ -113,8 +112,6 @@ const AdminDashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-
-      <OfflineIndicator fixed={false} />
     </div>
   );
 };
