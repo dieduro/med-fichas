@@ -4,6 +4,7 @@ import {useEffect, useId, useState, type KeyboardEvent} from "react";
 
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
+import {NativeSelect} from "@/components/ui/native-select";
 import {
   getHealthInsurance,
   insuranceCodes,
@@ -149,8 +150,7 @@ export default function HealthInsuranceField({
       <Label className="block pt-2" htmlFor={`${name}_code`}>
         {secondary ? "Código de segunda cobertura" : "Código adicional"}
       </Label>
-      <select
-        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+      <NativeSelect
         id={`${name}_code`}
         name={`${name}_code`}
         value={code}
@@ -162,7 +162,7 @@ export default function HealthInsuranceField({
             {item}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }

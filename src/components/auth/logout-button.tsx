@@ -24,7 +24,6 @@ export function LogoutButton() {
   return (
     <Button
       disabled={pending}
-      size="sm"
       variant="outline"
       onClick={() => {
         void logout();

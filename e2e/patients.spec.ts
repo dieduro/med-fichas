@@ -309,8 +309,7 @@ test("patient form fits phones and saves personal, contact and clinical details"
   await expect(save).toBeInViewport();
   await page.getByLabel("Nombre", {exact: true}).fill("María González");
   await page.getByLabel("Fecha de nacimiento").fill("1990-05-14");
-  await page.getByRole("combobox", {name: "Género"}).click();
-  await page.getByRole("option", {name: "Femenino"}).click();
+  await page.getByRole("combobox", {name: "Género"}).selectOption("female");
   await page.getByLabel("Teléfono").fill("11 5555 1234");
   await page.getByLabel("Email", {exact: true}).fill("maria@example.test");
   await page.getByLabel("Obra social o prepaga").fill("OSDE");

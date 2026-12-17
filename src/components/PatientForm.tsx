@@ -10,13 +10,7 @@ import {usePatients} from "./providers/PatientsProvider";
 import {Card, CardHeader, CardDescription, CardContent, CardFooter} from "@/components/ui/card";
 import {Label} from "@/components/ui/label";
 import {Input} from "@/components/ui/input";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import {NativeSelect} from "@/components/ui/native-select";
 import {Textarea} from "@/components/ui/textarea";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {secondaryInsurance} from "@/lib/health-insurances/catalog";
@@ -90,7 +84,6 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
         </CardDescription>
       </CardHeader>
       <form
-        className="[&_input]:h-11 [&_input]:min-w-0 [&_input]:max-w-full [&_input]:text-base md:[&_input]:text-sm"
         onSubmit={(event) => {
           event.preventDefault();
           void handleFormAction(new FormData(event.currentTarget));
@@ -123,22 +116,12 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
             </div>
             <div className="min-w-0 space-y-2">
               <Label htmlFor="gender">Género</Label>
-              <Select defaultValue={patient?.gender || ""} name="gender">
-                <SelectTrigger className="h-11 text-base md:text-sm" id="gender">
-                  <SelectValue placeholder="Seleccionar género" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem className="min-h-11" value="male">
-                    Masculino
-                  </SelectItem>
-                  <SelectItem className="min-h-11" value="female">
-                    Femenino
-                  </SelectItem>
-                  <SelectItem className="min-h-11" value="other">
-                    Otro
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <NativeSelect defaultValue={patient?.gender || ""} id="gender" name="gender">
+                <option value="">Sin especificar</option>
+                <option value="female">Femenino</option>
+                <option value="male">Masculino</option>
+                <option value="other">Otro</option>
+              </NativeSelect>
             </div>
           </fieldset>
           <fieldset className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
@@ -176,7 +159,7 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
               Historia clínica
             </Label>
             <Textarea
-              className="min-h-64 resize-y text-base leading-relaxed md:text-sm"
+              className="min-h-64 resize-y leading-relaxed"
               defaultValue={patient?.notes || ""}
               id="notes"
               name="notes"
@@ -187,14 +170,14 @@ const PatientForm = ({patient: initialPatient}: {patient: Patient | undefined}) 
         <CardFooter className="sticky bottom-0 z-10 flex gap-3 rounded-b-lg border-t bg-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-6">
           <a
             className={buttonVariants({
-              className: "h-11 flex-1 sm:flex-none",
+              className: "flex-1 sm:flex-none",
               variant: "secondary",
             })}
             href="/"
           >
             Volver
           </a>
-          <Button className="h-11 flex-1 sm:flex-none" disabled={isSaving || !module} type="submit">
+          <Button className="flex-1 sm:flex-none" disabled={isSaving || !module} type="submit">
             {isSaving ? "Guardando..." : "Guardar"}
           </Button>
         </CardFooter>

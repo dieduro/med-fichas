@@ -34,7 +34,7 @@ const Dashboard = () => {
             ref={searchRef}
             aria-label="Buscar pacientes por nombre u obra social"
             autoComplete="off"
-            className="h-11 w-full pl-9 pr-11 text-base md:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+            className="pl-9 pr-11 [&::-webkit-search-cancel-button]:appearance-none"
             placeholder="Nombre u obra social"
             type="search"
             value={searchValue}
@@ -43,7 +43,7 @@ const Dashboard = () => {
           {searchValue ? (
             <Button
               aria-label="Limpiar búsqueda"
-              className="absolute right-0 top-0 h-11 w-11"
+              className="absolute right-0 top-0"
               size="icon"
               variant="ghost"
               onClick={() => {
@@ -56,7 +56,7 @@ const Dashboard = () => {
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <Button asChild className="h-11 w-11" size="icon" variant="ghost">
+          <Button asChild size="icon" variant="ghost">
             <a aria-label="Configuración" href="/admin">
               <Settings aria-hidden="true" className="h-5 w-5" />
             </a>

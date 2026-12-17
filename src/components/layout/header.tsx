@@ -61,7 +61,7 @@ export function Header() {
                 </Avatar>
               </>
             ) : (
-              <Button asChild size="sm" variant="outline">
+              <Button asChild variant="outline">
                 <a href="/login">Login</a>
               </Button>
             )}

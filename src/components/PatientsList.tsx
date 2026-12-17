@@ -49,7 +49,7 @@ const PatientsList: React.FC<{searchValue: string; patients: Patient[]}> = ({
           <Users aria-hidden="true" className="h-8 w-8 text-muted-foreground" />
           <h3 className="font-medium">No hay pacientes registrados</h3>
           <p className="text-sm text-muted-foreground">Agregá tu primer paciente para empezar.</p>
-          <Button asChild className="h-11">
+          <Button asChild>
             <a href="/patient/new">Agregar paciente</a>
           </Button>
         </div>
