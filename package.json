@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "check-rls": "tsx src/scripts/check-rls.ts",
+    "check:contrast": "tsx src/scripts/check-contrast.ts",
     "test-sync": "pnpm test",
     "test": "tsx --test src/lib/patients/*.test.ts src/lib/health-insurances/*.test.ts",
     "catalog:import": "tsx src/scripts/import-health-insurances.ts",

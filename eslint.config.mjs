@@ -29,6 +29,10 @@ export default [
       "no-console": "warn",
     },
   },
+  {
+    files: ["src/scripts/**"],
+    rules: {"no-console": "off"},
+  },
   // React configuration
   {
     plugins: {
